@@ -17,6 +17,7 @@ jobs:
           - { repo: Nordix/camel,            tag: camel-3.14.10-est-1, expected: 4 }
           - { repo: Nordix/camel,            tag: camel-3.14.10-est-2, expected: 6 }
           - { repo: Nordix/spring-framework, tag: v5.3.39-est-1,       expected: 2 }
+          - { repo: Nordix/spring-framework, tag: v5.3.39-est-2,       expected: 5 }
     steps:
       - name: Check out this repo (action.yml + script)
         uses: actions/checkout@v4
