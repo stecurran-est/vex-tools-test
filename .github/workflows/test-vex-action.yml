@@ -1,0 +1,66 @@
+name: Test VEX action
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  known-results:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { repo: Nordix/camel,            tag: camel-3.14.10-est-1, expected: 4 }
+          - { repo: Nordix/camel,            tag: camel-3.14.10-est-2, expected: 6 }
+          - { repo: Nordix/spring-framework, tag: v5.3.39-est-1,       expected: 2 }
+    steps:
+      - name: Check out this repo (action.yml + script)
+        uses: actions/checkout@v4
+
+      - name: Check out the fork to scan
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          path: target
+          fetch-depth: 0
+
+      - id: vex
+        uses: ./
+        with:
+          repo-path: target
+          release-tag: ${{ matrix.tag }}
+
+      - name: Check CVE count
+        env:
+          COUNT: ${{ steps.vex.outputs.cve-count }}
+          EXPECTED: ${{ matrix.expected }}
+        run: |
+          echo "found $COUNT, expected $EXPECTED"
+          test "$COUNT" = "$EXPECTED"
+
+  bad-tag-fails:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Nordix/spring-framework
+          path: target
+          fetch-depth: 0
+
+      - id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          repo-path: target
+          release-tag: v5.3.39-est1          # malformed on purpose
+
+      - name: Expect the action to have failed
+        env:
+          OUTCOME: ${{ steps.bad.outcome }}
+        run: test "$OUTCOME" = failure
