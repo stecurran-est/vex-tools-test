@@ -98,3 +98,41 @@ jobs:
         env:
           OUTCOME: ${{ steps.bad.outcome }}
         run: test "$OUTCOME" = failure
+
+
+  no-cves-no-report:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+ 
+      - name: Create a fixture repo with no CVE references
+        run: |
+          set -e
+          git init -q target
+          cd target
+          git config user.email test@example.com
+          git config user.name test
+          git remote add origin https://github.com/Nordix/spring-framework.git
+          git commit -q --allow-empty -m "base"
+          git tag demo-1.0
+          git commit -q --allow-empty -m "add feature"
+          git commit -q --allow-empty -m "fix a bug"
+          git tag demo-1.0-est-1
+  
+      - id: vex
+        uses: ./
+        with:
+          repo-path: target
+          release-tag: demo-1.0-est-1
+          per-cve: 'true'
+  
+      - name: Expect no report
+        env:
+          VEX_FILE: ${{ steps.vex.outputs.vex-file }}
+          COUNT: ${{ steps.vex.outputs.cve-count }}
+        run: |
+          echo "vex-file='$VEX_FILE' cve-count='$COUNT'"
+          test -z "$VEX_FILE"
+          test -z "$COUNT"
+          test ! -e vex-output/combined.csaf.json
+          test -z "$(ls vex-output/CVE-*.csaf.json 2>/dev/null)"
