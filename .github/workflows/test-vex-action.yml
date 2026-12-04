@@ -43,6 +43,39 @@ jobs:
           echo "found $COUNT, expected $EXPECTED"
           test "$COUNT" = "$EXPECTED"
 
+  wrong-count-is-caught:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Nordix/spring-framework
+          path: target
+          fetch-depth: 0
+  
+      - id: vex
+        uses: ./
+        with:
+          repo-path: target
+          release-tag: v5.3.39-est-2
+  
+      - id: check
+        name: Check against a wrong expected count (should fail)
+        continue-on-error: true
+        env:
+          COUNT: ${{ steps.vex.outputs.cve-count }}
+          EXPECTED: "4"                      # wrong on purpose; the real count is 5
+        run: |
+            echo "found $COUNT, expected $EXPECTED"
+            test "$COUNT" = "$EXPECTED"
+  
+      - name: Expect the mismatch to have been detected
+        env:
+          OUTCOME: ${{ steps.check.outcome }}
+        run: test "$OUTCOME" = failure
+
+
   bad-tag-fails:
     runs-on: ubuntu-24.04
     steps:
