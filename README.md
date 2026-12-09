@@ -84,26 +84,14 @@ This repository is also a composite GitHub Action. It runs the `git-csaf-vex-gen
 action doesn't need its own copy of the script.
 
 ```yaml
-permissions:
-  contents: read
-  pull-requests: read        # needed for private repositories
+      - name: Generate CSAF VEX
+        id: vex
+        uses: Nordix/vex-tools@5feece152b0ba265887f7ad2bdb600613be83370 # switch to @v1 once tagged
+        with:
+          release-tag: ${{ steps.tag.outputs.release_tag }}
+          upstream-url: ${{ github.event.inputs.upstream_url }}
+          per-cve: 'true'
 
-steps:
-  - uses: actions/checkout@v4
-    with:
-      fetch-depth: 0         # full history and tags are required
-
-  - id: vex
-    uses: Nordix/vex-tools@v1
-    with:
-      release-tag: ${{ github.ref_name }}
-      per-cve: 'true'
-
-  - if: steps.vex.outputs.vex-file != ''
-    uses: actions/upload-artifact@v4
-    with:
-      name: vex
-      path: vex-output/
 ```
 
 Pin to a release tag, or to a full commit SHA for the strictest pinning. Avoid `@main`.
