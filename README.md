@@ -4,7 +4,6 @@ VEX (Vulnerability Exploitability eXchange) is a standardised way for a supplier
 
 It only emits the `fixed` status. It does not produce `not_affected`, `affected` or `under_investigation` statements.
 
-
 ## Requirements
 
 - `bash` 4 or later, `git`, `jq`, `gh` (GitHub CLI) and `date` (coreutils)
@@ -21,14 +20,13 @@ For the VEX to be complete and accurate:
 
 ## Usage
 
-Run it against a clone of the fork, with the release tag checked out so the scanned history matches the release:
+Run it against a clone of the fork, with all history and tags. The scan stops at the release tag, so it doesn't matter which commit is checked out:
 
 ```bash
 # VEX for a specific release
-git checkout camel-3.14.10-est-1
 ./git-csaf-vex-gen-ci.sh . --release-tag camel-3.14.10-est-1
 
-# Latest release tag in the repo (auto-detected), plus one file per CVE
+# Latest release (<upstream tag>-est-<number>) tag in the repo (auto-detected), one file per CVE
 ./git-csaf-vex-gen-ci.sh . --per-cve
 
 # Upstream repo cannot be detected from GitHub: give it explicitly
@@ -80,8 +78,7 @@ If no CVE references are found, no VEX file is written.
 
 ## GitHub Actions
 
-This repository is also a composite GitHub Action. It runs the `git-csaf-vex-gen-ci.sh` bundled in this repository, at the version you reference, so a repository that uses the
-action doesn't need its own copy of the script.
+This repository is also a composite GitHub Action. It runs the `git-csaf-vex-gen-ci.sh` bundled in this repository, at the version you reference, so a repository that uses the action doesn't need its own copy of the script.
 
 ```yaml
       - name: Generate CSAF VEX
