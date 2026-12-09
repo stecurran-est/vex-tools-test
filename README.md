@@ -110,14 +110,14 @@ Pin to a release tag, or to a full commit SHA for the strictest pinning. Avoid `
 
 | Input | Default | Description |
 |---|---|---|
-| `release-tag` | latest `-est-<number>` tag | Fork release tag. Also the upper bound of the scan. |
-| `since-ref` | | Tag or commit to scan from. Overrides the derived base tag. |
-| `upstream-url` | | Upstream repo URL for fetching the base tag. |
-| `product-purl` | | PURL for the product. |
-| `repo-path` | `.` | Folder of the repository to scan. |
-| `output-dir` | `vex-output` | Where to write the VEX files. |
-| `per-cve` | `false` | `'true'` also writes one file per CVE. |
-| `github-token` | `${{ github.token }}` | Token for `gh`. Needs `contents: read` and `pull-requests: read`. |
+| `release-tag`     | latest `-est-<number>` tag | Fork release tag. Also the upper bound of the scan. |
+| `since-ref`     | | Tag or commit to scan from. Overrides the derived base tag. |
+| `upstream-url`     | | Upstream repo URL for fetching the base tag. |
+| `product-purl`     | | PURL for the product. |
+| `repo-path`     | `.` | Folder of the repository to scan. |
+| `output-dir`     | `vex-output` | Where to write the VEX files. |
+| `per-cve`     | `false` | `'true'` also writes one file per CVE. |
+| `github-token`     | `${{ github.token }}` | Token for `gh`. Needs `contents: read` and `pull-requests: read`. |
 
 Outputs: `vex-file` (path to `combined.csaf.json`) and `cve-count`. Both are empty when no CVEs are found.
 
