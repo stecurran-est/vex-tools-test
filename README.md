@@ -80,5 +80,48 @@ If no CVE references are found, no VEX file is written.
 
 ## GitHub Actions
 
-[this will be setup for use as a GitHub action / action.yml]
+This repository is also a composite GitHub Action. It runs the `git-csaf-vex-gen-ci.sh` bundled in this repository, at the version you reference, so a repository that uses the
+action doesn't need its own copy of the script.
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: read        # needed for private repositories
+
+steps:
+  - uses: actions/checkout@v4
+    with:
+      fetch-depth: 0         # full history and tags are required
+
+  - id: vex
+    uses: Nordix/vex-tools@v1
+    with:
+      release-tag: ${{ github.ref_name }}
+      per-cve: 'true'
+
+  - if: steps.vex.outputs.vex-file != ''
+    uses: actions/upload-artifact@v4
+    with:
+      name: vex
+      path: vex-output/
+```
+
+Pin to a release tag, or to a full commit SHA for the strictest pinning. Avoid `@main`.
+
+| Input | Default | Description |
+|---|---|---|
+| `release-tag` | latest `-est-<number>` tag | Fork release tag. Also the upper bound of the scan. |
+| `since-ref` | | Tag or commit to scan from. Overrides the derived base tag. |
+| `upstream-url` | | Upstream repo URL for fetching the base tag. |
+| `product-purl` | | PURL for the product. |
+| `repo-path` | `.` | Folder of the repository to scan. |
+| `output-dir` | `vex-output` | Where to write the VEX files. |
+| `per-cve` | `false` | `'true'` also writes one file per CVE. |
+| `github-token` | `${{ github.token }}` | Token for `gh`. Needs `contents: read` and `pull-requests: read`. |
+
+Outputs: `vex-file` (path to `combined.csaf.json`) and `cve-count`. Both are empty when no CVEs are found.
+
+- Errors such as an invalid tag, an unreachable base tag or a bad token fail the step.
+- Finding no CVEs does not fail it. No files are written, so check `vex-file` before using the result.
+
 
