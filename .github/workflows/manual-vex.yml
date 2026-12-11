@@ -1,54 +1,54 @@
 name: Manual VEX run
 
 on:
-workflow_dispatch:
-  inputs:
-    repo:
-      description: "Repository to scan (owner/name)"
-      required: true
-      default: "Nordix/camel"
-    tag:
-      description: "Release tag, e.g. camel-3.14.10-est-2"
-      required: true
-    upstream_url:
-      description: "Upstream repo URL (leave empty for auto-detect)"
-      required: false
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Repository to scan (owner/name)"
+        required: true
+        default: "Nordix/camel"
+      tag:
+        description: "Release tag, e.g. camel-3.14.10-est-2"
+        required: true
+      upstream_url:
+        description: "Upstream repo URL (leave empty for auto-detect)"
+        required: false
 
 permissions:
-contents: read
-pull-requests: read
+  contents: read
+  pull-requests: read
 
 jobs:
-vex:
-  runs-on: ubuntu-24.04
-  steps:
-    - name: Check out the repository to scan
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        repository: ${{ inputs.repo }}
-        path: target
-        fetch-depth: 0
+  vex:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository to scan
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.repo }}
+          path: target
+          fetch-depth: 0
 
-    - id: vex
-      uses: Nordix/vex-tools@5feece152b0ba265887f7ad2bdb600613be83370 # main at the merge of PR #2
-      with:
-        repo-path: target
-        release-tag: ${{ inputs.tag }}
-        upstream-url: ${{ inputs.upstream_url }}
-        per-cve: 'true'
+      - id: vex
+        uses: Nordix/vex-tools@5feece152b0ba265887f7ad2bdb600613be83370 # main at the merge of PR #2
+        with:
+          repo-path: target
+          release-tag: ${{ inputs.tag }}
+          upstream-url: ${{ inputs.upstream_url }}
+          per-cve: 'true'
 
-    - name: Show result
-      env:
-        VEX_FILE: ${{ steps.vex.outputs.vex-file }}
-        COUNT: ${{ steps.vex.outputs.cve-count }}
-      run: |
-        echo "vex-file='$VEX_FILE' cve-count='$COUNT'"
-        if [ -n "$VEX_FILE" ]; then jq -r '.vulnerabilities[].cve' "$VEX_FILE"; fi
+      - name: Show result
+        env:
+          VEX_FILE: ${{ steps.vex.outputs.vex-file }}
+          COUNT: ${{ steps.vex.outputs.cve-count }}
+        run: |
+          echo "vex-file='$VEX_FILE' cve-count='$COUNT'"
+          if [ -n "$VEX_FILE" ]; then jq -r '.vulnerabilities[].cve' "$VEX_FILE"; fi
 
-    - name: Upload VEX as workflow artifact
-      if: steps.vex.outputs.vex-file != ''
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: vex-documents
-        path: vex-output/
-        retention-days: 7
+      - name: Upload VEX as workflow artifact
+        if: steps.vex.outputs.vex-file != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vex-documents
+          path: vex-output/
+          retention-days: 7
